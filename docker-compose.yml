@@ -1,0 +1,24 @@
+services:
+  web:
+    image: nginx:alpine
+    container_name: dwr-dev-web
+    restart: unless-stopped
+    ports:
+      - "8085:80"   # Cloudflare Tunnel points at 192.168.1.172:8085
+    environment:
+      REPO_URL: ${REPO_URL}   # set in Portainer's stack environment variables
+      BRANCH: dev
+      # Rewritten by deploy-dev.bat on every deploy. The change makes Portainer
+      # recreate this container, which then clones the newest build on start.
+      DEPLOY_ID: '20261212-101220'
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        set -e
+        apk add --no-cache git >/dev/null
+        rm -rf /repo
+        git clone --depth 1 --branch "$$BRANCH" "$$REPO_URL" /repo
+        cp /repo/nginx.conf /etc/nginx/conf.d/default.conf
+        echo "Serving deploy $$DEPLOY_ID"
+        exec nginx -g 'daemon off;'
+
