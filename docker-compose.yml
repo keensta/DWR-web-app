@@ -10,7 +10,7 @@ services:
       BRANCH: dev
       # Rewritten by deploy-dev.bat on every deploy. The change makes Portainer
       # recreate this container, which then clones the newest build on start.
-      DEPLOY_ID: '20261228-223238'
+      DEPLOY_ID: '20270101-000718'
     entrypoint: ["/bin/sh", "-c"]
     command:
       - |
